@@ -132,6 +132,7 @@ function Navigation({ isSticky }) {
       <div className="container">
         <NavLink to="/" className="navbar-brand">
           <StyledImage src={logoImg} alt="" />
+          <div>test</div>
         </NavLink>
         <button
           className="navbar-toggler"
