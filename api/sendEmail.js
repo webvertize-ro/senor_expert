@@ -1,6 +1,3 @@
-sendEmail.js
-
-import nodemailer from "nodemailer";
 import { Resend } from 'resend';
 
 export default async function handler(req, res) {
