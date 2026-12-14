@@ -1,4 +1,7 @@
+sendEmail.js
+
 import nodemailer from "nodemailer";
+import { Resend } from 'resend';
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -42,19 +45,9 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "Turnstile verification failed" });
     }
 
-    // Create a transporter using SMTP
-    const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port: Number(process.env.SMTP_PORT) || 465,
-      secure: Number(process.env.SMTP_PORT) === 465,
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
-      },
-    });
+    const resendC = new Resend(process.env.RESEND_API_TOKEN);
 
-    // Send the email
-    await transporter.sendMail({
+    await resendC.emails.send({
       from: `"Formular Senor Expert" <${process.env.SMTP_USER}>`,
       to: process.env.RECIPIENT_EMAIL,
       subject: `Solicitare Formular | Nume: ${fullName} | Firma: ${company}`,
@@ -77,6 +70,42 @@ export default async function handler(req, res) {
         <div><strong>Mesaj:</strong> ${message || "Fără mesaj"}</div>
       `,
     });
+
+    // Create a transporter using SMTP
+    // const transporter = nodemailer.createTransport({
+    //   host: process.env.SMTP_HOST,
+    //   port: Number(process.env.SMTP_PORT) || 465,
+    //   secure: Number(process.env.SMTP_PORT) === 465,
+    //   auth: {
+    //     user: process.env.SMTP_USER,
+    //     pass: process.env.SMTP_PASS,
+    //   },
+    // });
+
+    // Send the email
+    // await transporter.sendMail({
+    //   from: `"Formular Senor Expert" <${process.env.SMTP_USER}>`,
+    //   to: process.env.RECIPIENT_EMAIL,
+    //   subject: `Solicitare Formular | Nume: ${fullName} | Firma: ${company}`,
+    //   text: `
+    //     Nume: ${fullName}
+    //     Adresă de email: ${email}
+    //     Telefon: ${phone}
+    //     Societate: ${company}
+    //     Tipul serviciului: ${service}
+    //     Mesaj: ${message || "Fără mesaj"}
+    //   `,
+    //   html: `
+    //     <meta charset="UTF-8">
+    //     <h2>Un utilizator a completat formularul de contact de pe website și mai jos găsiți detaliile solicitării: </h2>
+    //     <div><strong>Nume:</strong> ${fullName}</div>
+    //     <div><strong>Adresă de email:</strong> ${email}</div>
+    //     <div><strong>Telefon:</strong> ${phone}</div>
+    //     <div><strong>Societate:</strong> ${company}</div>
+    //     <div><strong>Tipul serviciului:</strong> ${service}</div>
+    //     <div><strong>Mesaj:</strong> ${message || "Fără mesaj"}</div>
+    //   `,
+    // });
 
     return res
       .status(200)
